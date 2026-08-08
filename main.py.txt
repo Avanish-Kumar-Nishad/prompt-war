@@ -1,0 +1,58 @@
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
+from models import EmailRequest
+from ai_service import analyze_email
+
+
+app = FastAPI(
+    title="AI Email Assistant",
+    description="AI-powered email analysis and productivity assistant",
+    version="1.0.0"
+)
+
+
+# Frontend URL
+origins = [
+    "http://localhost:3000"
+]
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/")
+def home():
+    return {
+        "message": "AI Email Assistant API is running"
+    }
+
+
+@app.post("/analyze")
+def analyze(request: EmailRequest):
+
+    try:
+
+        result = analyze_email(
+            subject=request.subject,
+            sender=request.sender,
+            body=request.body
+        )
+
+        return {
+            "success": True,
+            "analysis": result
+        }
+
+    except Exception as e:
+
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )

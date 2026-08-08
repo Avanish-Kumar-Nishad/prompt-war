@@ -1,0 +1,118 @@
+import os
+import json
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()
+
+client = OpenAI(
+    api_key=os.getenv("OPENAI_API_KEY")
+)
+
+
+SYSTEM_PROMPT = """
+You are an intelligent AI email management assistant.
+
+Analyze the supplied email and return structured information.
+
+Your responsibilities:
+
+1. Summarize the email.
+2. Determine its priority.
+3. Categorize the email.
+4. Identify the sender's intent.
+5. Determine whether a reply is required.
+6. Extract actionable tasks.
+7. Extract deadlines and important dates.
+8. Generate a useful reply suggestion.
+
+Priority must be one of:
+
+Critical
+High
+Medium
+Low
+
+Category must be one of:
+
+Work
+Education
+Personal
+Finance
+Meeting
+Application
+Notification
+Promotion
+Newsletter
+Support
+Other
+
+Intent should describe what the sender wants.
+
+Do not invent information.
+
+If there are no tasks, return an empty array.
+
+If there is no deadline, return null.
+
+Return ONLY valid JSON.
+"""
+
+
+def analyze_email(subject: str, sender: str, body: str):
+
+    prompt = f"""
+Analyze this email.
+
+SUBJECT:
+{subject}
+
+SENDER:
+{sender}
+
+EMAIL BODY:
+{body}
+
+Return JSON in exactly this structure:
+
+{{
+    "summary": "short summary",
+    "priority": "Critical|High|Medium|Low",
+    "category": "Work|Education|Personal|Finance|Meeting|Application|Notification|Promotion|Newsletter|Support|Other",
+    "intent": "what the sender wants",
+    "requires_reply": true,
+    "tasks": [
+        {{
+            "description": "task description",
+            "deadline": "deadline or null"
+        }}
+    ],
+    "important_dates": [
+        {{
+            "date": "date",
+            "description": "why this date matters"
+        }}
+    ],
+    "reply_suggestion": "suggested response"
+}}
+"""
+
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        temperature=0.2,
+        response_format={"type": "json_object"},
+        messages=[
+            {
+                "role": "system",
+                "content": SYSTEM_PROMPT
+            },
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ]
+    )
+
+    result = response.choices[0].message.content
+
+    return json.loads(result)

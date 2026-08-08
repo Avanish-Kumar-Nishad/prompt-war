@@ -1,0 +1,17 @@
+[
+  {
+    "sender": "professor@university.edu",
+    "subject": "Final Project Submission",
+    "body": "Please submit your final project report by August 15. Make sure the methodology and results sections are complete."
+  },
+  {
+    "sender": "hr@company.com",
+    "subject": "Interview Invitation",
+    "body": "We would like to invite you for an interview on August 12 at 11 AM. Please confirm your availability."
+  },
+  {
+    "sender": "billing@example.com",
+    "subject": "Payment Reminder",
+    "body": "Your invoice is due on August 10. Please complete payment before the deadline."
+  }
+]
